@@ -35,7 +35,7 @@ print("LLM provider:", llm.provider, "model:", llm.model)
 
 # Read and parse the JSON file
 json_file_path = "operations.json"
-with open(json_file_path, "r") as file:
+with open(json_file_path, "r", encoding="utf-8") as file:
     operations_json = json.load(file)
 
 # Load a smaller Sentence Transformer model for efficiency
@@ -195,7 +195,7 @@ def run_single_test_case(test_case_path):
         print(f"Error: Prompt file not found: {prompt_file}")
         return
 
-    with open(prompt_file, "r") as file:
+    with open(prompt_file, "r", encoding="utf-8") as file:
         prompt = file.read()
         print(prompt)
 

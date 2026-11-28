@@ -20,7 +20,7 @@ def extract_python_code(text, name):
         filename = GEN_CODE_DIR + "/{}_{}.py".format(name, i)
         print("generated code filename", filename, "\n")
 
-        with open(filename, 'w') as file:
+        with open(filename, 'w', encoding='utf-8') as file:
             file.write(formatted_block)
         print(f"Code Block {i} saved to {filename}\n")
         return filename
