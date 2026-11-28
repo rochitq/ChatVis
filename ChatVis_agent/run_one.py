@@ -7,6 +7,7 @@ import os
 import sys
 import json
 import pickle
+import shutil
 import subprocess
 import numpy as np
 
@@ -21,9 +22,11 @@ from Utility.llm_client import LLMClient
 # Path to pvpython
 PATH_TO_PVPYTHON = os.getenv("PATH_TO_PVPYTHON")
 assert PATH_TO_PVPYTHON is not None, "Please set PATH_TO_PVPYTHON env var"
-path_to_pvpython = PATH_TO_PVPYTHON + ":$PATH"  
 print("path to pvpython", PATH_TO_PVPYTHON)
-os.environ["PATH"] += os.pathsep + path_to_pvpython
+os.environ["PATH"] += os.pathsep + PATH_TO_PVPYTHON
+
+# Cross-platform path to the pvpython executable (pvpython.exe on Windows)
+PVPYTHON_EXE = os.path.join(PATH_TO_PVPYTHON, "pvpython.exe" if os.name == "nt" else "pvpython")
 
 # LLM provider/model/credentials, set through environment variables:
 # LLM_PROVIDER, LLM_MODEL, LLM_BASEURL + provider API key (see Utility/llm_client.py)
@@ -209,7 +212,7 @@ def run_single_test_case(test_case_path):
     cfp = test_case_path
     if file_path:
 
-        command = [PATH_TO_PVPYTHON + "/pvpython", file_path]
+        command = [PVPYTHON_EXE, file_path]
 
         result = subprocess.run(command, capture_output=True, text=True, cwd=cfp)
         errors = extract_error_messages(result.stderr)
@@ -217,7 +220,7 @@ def run_single_test_case(test_case_path):
         file_to_copy = task + "-screenshot.png"
 
         if not errors:
-            subprocess.run(["mv", os.path.join(source_folder, file_to_copy), eval_folder])
+            shutil.move(os.path.join(source_folder, file_to_copy), os.path.join(eval_folder, file_to_copy))
         else:
             print("Error message is: ", result.stderr)
             print(errors)
@@ -255,7 +258,7 @@ def run_single_test_case(test_case_path):
                 print("Error message is: ", result.stderr)
                 source_folder = cfp
                 file_to_copy = task + "-screenshot.png"
-                subprocess.run(["mv", os.path.join(source_folder, file_to_copy), eval_folder])
+                shutil.move(os.path.join(source_folder, file_to_copy), os.path.join(eval_folder, file_to_copy))
 
                 break
             else:
