@@ -38,3 +38,10 @@ A run **satisfies** a task if all checks pass. A run **needs repair** if it ran 
 - The file has only 14 time steps; a script that picks steps by position instead of by time value will use wrong times. This is a valid failure mode, not a data bug.
 - Free-tier LLM latency and overload: record the model name and date; retry on 429/503.
 - One run per task is too few for rates; the pilot only decides direction. The main study repeats each task 3 times.
+
+## Outcome
+
+The pilot's first outcome held: misses exist and ChatVis does not catch them. The main study was run at
+three repeats (12 tasks x 3 repeats x 3 conditions = 108 runs) on `llama3.3:70b`; 26 of 36 baseline runs
+executed cleanly and failed a stated requirement, and the validation and repair loop doubled the share of
+runs satisfying every requirement from 9/36 to 18/36. See the report for the full tables.

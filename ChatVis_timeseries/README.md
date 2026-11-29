@@ -1,6 +1,8 @@
 # ChatVis_timeseries
 
-Time-series requirement checks for ChatVis: tasks, prompts and (later) a validator and repair loop.
+Time-series requirement checking and repair for ChatVis: tasks, prompts, a runtime export recorder, a
+deterministic validator, a feedback generator and a repair loop, plus the harness that runs the
+three-condition study and the evaluations that test the instrument itself.
 
 ## Layout
 
@@ -10,8 +12,30 @@ Time-series requirement checks for ChatVis: tasks, prompts and (later) a validat
 | `pilot/tasks.py` | The 12 task specifications (3 time selections x 2 quantities x 2 colour policies). |
 | `pilot/compute_ranges.py` | Reference script that computes the fixed colour ranges from the data (`ranges.json`). |
 | `pilot/make_prompts.py` | Generates `tasks/taskNN/` from the specification. |
-| `tasks/taskNN/` | `full_prompt.txt` (baseline), `explicit_prompt.txt`, `spec.json` (what is checked). |
+| `pilot/record_exports.py` | Export recorder: runs a generated script unmodified and records, per saved image, the animation time, coloured array, colour-map range, data range and resolution. |
+| `pilot/check_run.py` | Deterministic validator: temporal coverage, displayed quantity, colour policy, image size. |
+| `pilot/repair_feedback.py` | Turns a failed check into an actionable message (requirement, observation, concrete fix, restated request). |
+| `pilot/run_task.py` | Runs one task under one condition, including the error-repair and validation-repair loops. |
+| `pilot/summarize.py` | Per-run table and per-condition totals for a study tree. |
+| `pilot/evaluate_validator.py` | Scores the validator against injected faults with ground truth known by construction. |
+| `pilot/robustness_eval.py` | Sensitivity threshold, faults outside the taxonomy, false alarms on alternative correct styles. |
+| `pilot/test_feedback_coverage.py` | Checks every generated repair message for the four properties it claims. |
+| `pilot/test_condition_c.py` | Tests the repair loop directly, including that it does not degrade an already-correct run. |
+| `pilot/build_audit.py` | Builds the human-audit package: contact sheets plus the requirement in plain words. |
+| `tasks/taskNN/` | `full_prompt.txt` (baseline), `explicit_prompt.txt`, `explicit_short_prompt.txt`, `spec.json` (what is checked). |
 | `PILOT.md` | Pilot design and success criteria. |
+
+## Conditions
+
+| Condition | Prompt | Module |
+|---|---|---|
+| A `baseline` | `full_prompt.txt` | ChatVis as published |
+| B `explicit` | `explicit_prompt.txt` | requirements stated in the prompt |
+| B-short `explicit_short` | `explicit_short_prompt.txt` | same requirements compressed to one line |
+| C `checked` | `full_prompt.txt` (byte-identical to A) | validator + repair loop |
+
+A and C share a prompt exactly, so any difference between them is attributable to the module and not to
+wording.
 
 ## Data
 
